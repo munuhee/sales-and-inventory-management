@@ -20,6 +20,7 @@ from accounts.models import Profile, Vendor
 from accounts.permissions import (
     ManagerRequiredMixin, RoleRequiredMixin, is_manager, role_required, OPERATIVE,
 )
+from manufacturing.services import buildable_quantity
 from transactions.models import Sale
 from .forms import ItemForm, CategoryForm, DeliveryForm
 from .mixins import ProtectedDeleteMixin, SearchMixin
@@ -124,6 +125,13 @@ class ProductDetailView(RoleRequiredMixin, DetailView):
     def get_queryset(self):
         return Item.objects.select_related('category', 'vendor')
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        lines = self.object.bom_lines.select_related('component')
+        context['bom_lines'] = lines
+        context['buildable'] = buildable_quantity(lines)
+        return context
+
 
 class ProductCreateView(ManagerRequiredMixin, SuccessMessageMixin, CreateView):
     model = Item
@@ -147,7 +155,8 @@ class ProductDeleteView(ManagerRequiredMixin, ProtectedDeleteMixin, DeleteView):
     success_url = reverse_lazy('productslist')
     success_message = 'Product deleted.'
     protected_message = (
-        'This product has sales, purchases or invoices, so it cannot be deleted. '
+        'This product has sales, purchases, invoices or production runs, or is a part of '
+        'another product, so it cannot be deleted. '
         'Set its quantity to zero instead.'
     )
 

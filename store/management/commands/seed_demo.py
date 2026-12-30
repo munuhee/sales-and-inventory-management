@@ -23,6 +23,8 @@ from django.utils import timezone
 from accounts.models import Customer, Vendor
 from bills.models import Bill
 from invoice.models import Invoice
+from manufacturing.models import BomLine, ProductionRun
+from manufacturing.services import record_production
 from store.models import Category, Delivery, Item
 from transactions.models import LoyaltyTransaction, Purchase, Sale
 from transactions.services import create_sale, void_sale
@@ -125,6 +127,17 @@ class Command(BaseCommand):
                     description='Restock order',
                 )
 
+            # A product made in the shop from other stock.
+            by_item = {item.name: item for item in items}
+            pack = Item.objects.create(
+                name='Back to school pack', category=by_item['A4 paper ream'].category,
+                price=Decimal('850.00'), description='Packed in the shop.',
+            )
+            for name, quantity in (('Exercise books 5 pack', 2), ('Ballpoint pens 10 pack', 1)):
+                BomLine.objects.create(product=pack, component=by_item[name], quantity=quantity)
+            run = record_production(product=pack, quantity=3, user=manager, note='First batch')
+            ProductionRun.objects.filter(pk=run.pk).update(created_at=timezone.now() - timedelta(days=31))
+
             customers = [Customer.objects.create(first_name=f, last_name=l, phone=p or None) for f, l, p in CUSTOMERS]
 
             # About a month of sales.
@@ -195,7 +208,7 @@ class Command(BaseCommand):
                                 description='December rent', amount=Decimal('65000'), status=False)
 
         self.stdout.write(self.style.SUCCESS(
-            f'Demo data loaded: {len(items)} products, {len(sales)} sales. '
+            f'Demo data loaded: {Item.objects.count()} products, {len(sales)} sales. '
             f'Sign in as admin, manager or cashier with password "{PASSWORD}".'
         ))
 

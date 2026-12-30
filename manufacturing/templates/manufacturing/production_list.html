@@ -1,0 +1,35 @@
+{% extends "store/base.html" %}
+{% block title %}Production{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Production</h1><p class="sub">Making a product uses up its parts and adds the finished goods to stock.</p></div>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{% url 'production-create' %}"><i class="fa-solid fa-plus me-1"></i> Make product</a>
+  </div>
+</div>
+<div class="card table-card">
+  <div class="toolbar">{% include "partials/search.html" with placeholder="Search product, note" %}</div>
+  {% if runs %}
+  <div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead><tr><th>Product</th><th class="num">Made</th><th>Date</th><th>By</th><th>Note</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for run in runs %}
+      <tr>
+        <td><a href="{% url 'production-detail' run.pk %}">{{ run.product.name }}</a></td>
+        <td class="num">{{ run.quantity }}</td>
+        <td>{{ run.created_at|date:"d M Y, H:i" }}</td>
+        <td>{{ run.created_by.username|default:"" }}</td>
+        <td>{{ run.note }}</td>
+        <td>{% if run.is_voided %}<span class="status bad">Voided</span>{% else %}<span class="status ok">Completed</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% include "partials/pagination.html" %}
+  {% else %}
+    {% include "partials/empty.html" with icon="fa-gears" text="Nothing made yet." %}
+  {% endif %}
+</div>
+{% endblock content %}

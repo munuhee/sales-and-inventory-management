@@ -25,6 +25,7 @@ Free to use under the MIT license. Runs with Docker or a plain Python virtualenv
 - **Point of sale.** Search items and customers, see stock while you sell, redeem loyalty points, and get the change worked out. The server prices every sale from the database inside a locked transaction, so totals can't be tampered with and two tills can't oversell the same stock.
 - **Receipts and invoices as PDF.** Professional A4 documents rendered with [WeasyPrint](https://weasyprint.org/). **Print** opens the PDF in the browser's viewer; **Download** saves it. A voided sale's receipt carries a VOID watermark.
 - **Stock that stays correct.** Purchase orders add stock only when they are received. Editing or deleting an order adjusts stock by the difference. Stock can never go negative.
+- **Manufacturing.** Give a product a bill of materials (its parts and how many of each), see how many you can make, and record production. Parts leave stock and finished goods enter it in one step. Voiding a run puts the parts back.
 - **Voids, not deletes.** Voiding a sale returns the items to stock and reverses loyalty points. The sale stays on record.
 - **Loyalty points.** Customers earn points on every sale (1 point per Ksh 100 by default) and redeem them as a discount before tax. Every change is logged in a ledger; managers can make recorded corrections.
 - **Dashboard.** Revenue today and this month, stock value, low stock alerts, a 30-day sales chart and recent sales.
@@ -36,7 +37,7 @@ Free to use under the MIT license. Runs with Docker or a plain Python virtualenv
 | Role | Can do |
 | --- | --- |
 | **Operative** | Sell, print receipts, view stock and invoices, manage customers and deliveries |
-| **Executive** | Everything above, plus products, categories, purchase orders, vendors, invoices, bills, exports, voiding sales and point adjustments |
+| **Executive** | Everything above, plus products, categories, bills of materials, production, purchase orders, vendors, invoices, bills, exports, voiding sales and point adjustments |
 | **Admin** | Everything in Executive, plus staff accounts, account approvals, and staff access management |
 
 Staff sign-in status is separate from employment status. An account can be Active, Inactive, or On leave while sign-in can also be disabled directly. New self sign-ups remain Pending until approved on the **Staff** page. Admins can create Operative and Executive accounts; only a Django superuser can grant the Admin role or modify/delete an Admin account. Role, status, approval, and sign-in changes are recorded in the Staff access activity log. Django superusers are always Admin; the first one is created from the terminal (see [Create the first admin](#create-the-first-admin)).

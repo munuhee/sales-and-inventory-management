@@ -1,0 +1,6 @@
+{% extends "store/confirm_delete.html" %}
+{% block title %}Void production run{% endblock %}
+{% block heading %}Void {{ object.quantity }} × {{ object.product.name }}?{% endblock %}
+{% block message %}The finished goods are removed from stock and the parts are returned. The run stays on record, marked as voided.{% endblock %}
+{% block confirm_label %}Void run{% endblock %}
+{% block cancel_url %}{% url 'production-detail' object.pk %}{% endblock %}
