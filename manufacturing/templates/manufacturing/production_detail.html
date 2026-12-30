@@ -1,0 +1,32 @@
+{% extends "store/base.html" %}
+{% block title %}Production run{% endblock %}
+{% block content %}
+<a class="back-link detail-back-link" href="{% url 'production-list' %}"><i class="fa-solid fa-arrow-left"></i> Production</a>
+<div class="page-header detail-header">
+  <div>
+    <h1>{{ run.quantity }} × {{ run.product.name }}</h1>
+    <p class="sub">{{ run.created_at|date:"d M Y, H:i" }}{% if run.created_by %} · by {{ run.created_by.username }}{% endif %} · {% if run.is_voided %}<span class="status bad">Voided</span>{% else %}<span class="status ok">Completed</span>{% endif %}</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-light" href="{% url 'product-detail' run.product.slug %}">View product</a>
+    {% if not run.is_voided %}<a class="btn btn-outline-danger" href="{% url 'production-void' run.pk %}"><i class="fa-solid fa-ban me-1"></i> Void</a>{% endif %}
+  </div>
+</div>
+{% if run.is_voided %}
+<div class="alert alert-danger py-2">Voided {{ run.voided_at|date:"d M Y, H:i" }}{% if run.voided_by %} by {{ run.voided_by.username }}{% endif %}. The parts were returned to stock.</div>
+{% endif %}
+{% if run.note %}<p>{{ run.note }}</p>{% endif %}
+<div class="card table-card form-narrow">
+  <div class="card-header">Parts used</div>
+  <div class="table-responsive">
+  <table class="table align-middle">
+    <thead><tr><th>Part</th><th class="num">Quantity</th></tr></thead>
+    <tbody>
+      {% for part in parts %}
+      <tr><td><a href="{% url 'product-detail' part.item.slug %}">{{ part.item.name }}</a></td><td class="num">{{ part.quantity }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock content %}

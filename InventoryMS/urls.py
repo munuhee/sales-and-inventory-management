@@ -10,6 +10,7 @@ urlpatterns = [
     path('transactions/', include('transactions.urls')),
     path('invoice/', include('invoice.urls')),
     path('bills/', include('bills.urls')),
+    path('manufacturing/', include('manufacturing.urls')),
 ]
 
 if settings.DEBUG:

@@ -7,6 +7,7 @@
   <div><h1>{{ object.name }}</h1><p class="sub">{{ object.category.name }}</p></div>
   {% if can_manage %}
   <div class="page-actions">
+    <a class="btn btn-light" href="{% url 'bom' object.slug %}"><i class="fa-solid fa-screwdriver-wrench me-1"></i> Bill of materials</a>
     <a class="btn btn-light" href="{% url 'product-update' object.slug %}"><i class="fa-solid fa-pen me-1"></i> Edit</a>
   </div>
   {% endif %}
@@ -22,4 +23,19 @@
     </dl>
   </div>
 </div>
+{% if bom_lines %}
+<div class="card table-card form-narrow mt-3">
+  <div class="card-header">Made from (parts in stock can make {{ buildable }})</div>
+  <div class="table-responsive">
+  <table class="table align-middle">
+    <thead><tr><th>Part</th><th class="num">Per unit</th><th class="num">In stock</th></tr></thead>
+    <tbody>
+      {% for line in bom_lines %}
+      <tr><td><a href="{% url 'product-detail' line.component.slug %}">{{ line.component.name }}</a></td><td class="num">{{ line.quantity }}</td><td class="num">{{ line.component.quantity }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endif %}
 {% endblock content %}

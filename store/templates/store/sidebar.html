@@ -38,6 +38,9 @@
     <a class="nav-item-link {% if url_name == 'purchaseslist' or url_name == 'purchase-create' or url_name == 'purchase-update' or url_name == 'purchase-detail' %}active{% endif %}" href="{% url 'purchaseslist' %}">
       <i class="fa-solid fa-cart-flatbed"></i> Purchase orders
     </a>
+    <a class="nav-item-link {% if url_name == 'production-list' or url_name == 'production-create' or url_name == 'production-detail' or url_name == 'production-void' %}active{% endif %}" href="{% url 'production-list' %}">
+      <i class="fa-solid fa-gears"></i> Production
+    </a>
     <a class="nav-item-link {% if url_name == 'vendor-list' or url_name == 'vendor-create' or url_name == 'vendor-update' %}active{% endif %}" href="{% url 'vendor-list' %}">
       <i class="fa-solid fa-industry"></i> Vendors
     </a>

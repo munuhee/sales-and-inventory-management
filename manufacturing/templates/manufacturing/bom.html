@@ -1,0 +1,58 @@
+{% extends "store/base.html" %}
+{% load crispy_forms_tags %}
+{% block title %}Bill of materials: {{ product.name }}{% endblock %}
+{% block content %}
+<a class="back-link detail-back-link" href="{% url 'product-detail' product.slug %}"><i class="fa-solid fa-arrow-left"></i> {{ product.name }}</a>
+<div class="page-header detail-header">
+  <div><h1>Bill of materials</h1><p class="sub">Parts needed to make one {{ product.name }}.{% if lines %} Parts in stock can make {{ buildable }}.{% endif %}</p></div>
+  {% if lines %}
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{% url 'production-create' %}?product={{ product.pk }}"><i class="fa-solid fa-gears me-1"></i> Make product</a>
+  </div>
+  {% endif %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card table-card">
+      <div class="card-header">Parts</div>
+      {% if lines %}
+      <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Part</th><th class="num">Per unit</th><th class="num">In stock</th><th></th></tr></thead>
+        <tbody>
+          {% for line in lines %}
+          <tr>
+            <td><a href="{% url 'product-detail' line.component.slug %}">{{ line.component.name }}</a></td>
+            <td class="num">{{ line.quantity }}</td>
+            <td class="num">{% if line.component.quantity < line.quantity %}<span class="status bad">{{ line.component.quantity }}</span>{% else %}{{ line.component.quantity }}{% endif %}</td>
+            <td class="text-end">
+              <form method="post" action="{% url 'bom-line-delete' line.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-light" type="submit" aria-label="Remove {{ line.component.name }}">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      {% else %}
+        {% include "partials/empty.html" with icon="fa-screwdriver-wrench" text="No parts yet." %}
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header">Add a part</div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {{ form|crispy }}
+          <button class="btn btn-primary" type="submit">Save part</button>
+          <p class="text-muted small mt-2 mb-0">Saving a part already on the list changes its quantity. Parts are products too, so <a href="{% url 'product-create' %}">add them as products</a> first.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}

@@ -1,0 +1,13 @@
+{% extends "store/form_page.html" %}
+{% load crispy_forms_tags %}
+{% block title %}Make product{% endblock %}
+{% block eyebrow %}Inventory · Production{% endblock %}
+{% block heading %}Make product{% endblock %}
+{% block subheading %}<p class="sub">The parts are taken out of stock and the finished goods are added.</p>{% endblock %}
+{% block cancel_url %}{% url 'production-list' %}{% endblock %}
+{% block cancel_url2 %}{% url 'production-list' %}{% endblock %}
+{% block submit_label %}Make{% endblock %}
+{% block form_body %}
+  {% if not form.has_products %}<div class="field-guidance field-guidance-warn mb-3"><i class="fa-solid fa-circle-info"></i><span>No product has a bill of materials yet. Open a <a href="{% url 'productslist' %}">product</a> and choose Bill of materials to add its parts.</span></div>{% endif %}
+  {{ form|crispy }}
+{% endblock %}
